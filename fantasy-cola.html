@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fantasy Cola - Tienda de Latas Coleccionables</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --turquoise: #00CED1;
+      --turquoise-dark: #009B9E;
+      --turquoise-light: #48D1CC;
+      --white: #FFFFFF;
+      --cream: #F0FDFD;
+      --dark: #1a1a1a;
+      --font-display: 'Bungee', cursive;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--dark);
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: linear-gradient(135deg, var(--turquoise), var(--turquoise-dark));
+      padding: 16px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      color: white;
+      letter-spacing: -1px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links button, .nav-links a {
+      background: none; border: none; color: white;
+      font-family: var(--font-body); font-size: 1rem;
+      cursor: pointer; text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-links button:hover, .nav-links a:hover { color: #B2F5F5; }
+    .cart-btn {
+      position: relative; background: none; border: none;
+      color: white; cursor: pointer; transition: transform 0.2s;
+    }
+    .cart-btn:hover { transform: scale(1.1); }
+    .cart-btn svg { width: 24px; height: 24px; }
+    .cart-badge {
+      position: absolute; top: -8px; right: -8px;
+      background: var(--white); color: var(--turquoise);
+      width: 20px; height: 20px; border-radius: 50%;
+      font-size: 0.75rem; font-weight: 700;
+      display: none; align-items: center; justify-content: center;
+    }
+    .cart-badge.show { display: flex; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--turquoise), var(--turquoise-light), #20B2AA);
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1771627278721-c0dae31835432?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200') center/cover;
+      opacity: 0.3;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center;
+    }
+    .hero h2 {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 10vw, 7rem);
+      color: white;
+      line-height: 1;
+      letter-spacing: -2px;
+      text-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+      margin-bottom: 24px;
+      animation: fadeInUp 0.8s ease-out;
+    }
+    .hero p {
+      font-size: 1.5rem;
+      color: white;
+      margin-bottom: 32px;
+      letter-spacing: 2px;
+      animation: fadeInUp 0.8s ease-out 0.2s both;
+    }
+    .hero-cta {
+      display: inline-block;
+      background: var(--white);
+      color: var(--turquoise);
+      padding: 12px 48px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      text-decoration: none;
+      letter-spacing: 2px;
+      border: none; cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+      animation: fadeInUp 0.8s ease-out 0.4s both;
+    }
+    .hero-cta:hover { transform: scale(1.05) translateY(-2px); background: #E0FFFF; }
+    .hero-cta:active { transform: scale(0.95); }
+
+    .scroll-arrow {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      color: white; font-size: 3rem;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(10px); }
+    }
+    /* VENDING MACHINE SECTION */
+    .vending-section {
+      padding: 80px 24px;
+    }
+    .vending-section .section-title {
+      text-align: center; margin-bottom: 48px;
+    }
+    .vending-section .section-title h2 {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      color: var(--turquoise);
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+    }
+
+    .vending-machine {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, var(--turquoise), var(--turquoise-dark));
+      border-radius: 24px;
+      border: 12px solid var(--white);
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.5), 0 20px 40px rgba(0,0,0,0.4);
+      position: relative;
+      padding-bottom: 24px;
+      animation: machineAppear 0.6s ease-out;
+    }
+    @keyframes machineAppear {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Machine Top Header */
+    .machine-header {
+      background: var(--white);
+      border-radius: 12px 12px 0 0;
+      padding: 16px 24px;
+      margin: -6px -6px 24px -6px;
+    }
+    .machine-header h3 {
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      color: var(--turquoise);
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+    }
+
+    /* Product Grid */
+    .product-display {
+      background: linear-gradient(to bottom right, #1a1a1a, #2a2a2a);
+      border-radius: 16px;
+      margin: 0 24px 24px;
+      padding: 16px;
+      border: 4px solid #444;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    .product-slot {
+      display: flex;
+      gap: 8px;
+    }
+    .product-window {
+      flex: 1;
+      background: linear-gradient(to bottom right, rgba(135,206,235,0.12), rgba(70,130,180,0.12));
+      border-radius: 12px;
+      padding: 16px;
+      border: 3px solid rgba(255,255,255,0.3);
+      box-shadow: inset 0 0 15px rgba(255,255,255,0.1), 0 4px 8px rgba(0,0,0,0.5);
+      position: relative;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-window:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 0 20px rgba(255,255,255,0.15), 0 6px 12px rgba(0,0,0,0.6);
+    }
+    .product-img-wrap {
+      width: 100%; height: 100px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 8px;
+      background: rgba(0,0,0,0.3);
+    }
+    .product-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .product-name {
+      color: white;
+      font-size: 0.75rem;
+      font-family: var(--font-body);
+      margin-bottom: 4px;
+    }
+    .product-price {
+      color: var(--turquoise-light);
+      font-size: 1rem;
+      font-family: var(--font-display);
+    }
+    .rarity-badge {
+      position: absolute; top: 8px; right: 8px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .rarity-common { background: var(--turquoise-light); color: var(--dark); }
+    .rarity-rare { background: var(--turquoise); color: white; }
+    .rarity-legendary { background: var(--white); color: var(--turquoise-dark); }
+
+    /* Selection Button */
+    .slot-button {
+      width: 48px;
+      min-width: 48px;
+      background: linear-gradient(to bottom, var(--white), #E0E0E0);
+      border: 3px solid var(--turquoise);
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 0 var(--turquoise-dark), 0 6px 12px rgba(0,0,0,0.5);
+      transition: transform 0.1s, box-shadow 0.1s;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--turquoise-dark);
+    }
+    .slot-button:hover {
+      transform: scale(1.05);      box-shadow: 0 4px 0 var(--turquoise-dark), 0 8px 16px rgba(0,0,0,0.6);
+    }
+    .slot-button:active, .slot-button.dispensing {
+      transform: translateY(2px) scale(0.95);
+      box-shadow: 0 2px 0 var(--turquoise-dark), 0 3px 6px rgba(0,0,0,0.4);
+    }
+    .slot-button:disabled {
+      opacity: 0.6; cursor: not-allowed;
+    }
+
+    /* Dispenser Area */
+    .dispenser-area {
+      margin: 0 24px;
+      position: relative;
+    }
+    .dispenser-opening {
+      background: linear-gradient(to bottom, #111, #222);
+      border-radius: 16px 16px 0 0;
+      height: 160px;
+      border: 3px solid #444;
+      border-bottom: none;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .dispenser-opening .hint {
+      color: #555;
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+    }
+    .dispensed-product {
+      display: none;
+      background: white;
+      border-radius: 12px;
+      padding: 16px 24px;
+      margin: 8px auto;
+      max-width: 400px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      animation: dropIn 0.8s ease-out;
+    }
+    .dispensed-product.show { display: flex; gap: 16px; align-items: center; }
+    .dispensed-product img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+    .dispensed-info h4 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      color: var(--turquoise);
+      margin-bottom: 4px;
+    }
+    .dispensed-info p { color: #717182; font-size: 0.85rem; }
+    .dispensed-info .rarity-inline {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      margin-top: 4px;
+    }
+    @keyframes dropIn {
+      from { transform: translateY(-100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .dispenser-tray {
+      position: relative;
+      height: 12px;
+      background: linear-gradient(to bottom, #555, #333);
+      border-radius: 0 0 8px 8px;
+      border: 2px solid #666;
+      border-top: none;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.8);
+    }
+
+    .added-msg {
+      display: none;
+      text-align: center;
+      margin-top: 16px;
+      font-family: var(--font-display);
+      color: #32CD32;
+      animation: fadeIn 0.3s;
+    }
+    .added-msg.show { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    /* Decorative Rivets */
+    .rivets {
+      position: absolute;
+      width: 100%; height: 100%;
+      top: 0; left: 0;
+      pointer-events: none;
+    }
+    .rivet {
+      position: absolute;
+      width: 16px; height: 16px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.6), 0 1px 2px rgba(255,255,255,0.2);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--dark);
+      color: white;
+      padding: 48px 24px;
+      text-align: center;
+    }
+    footer h3 {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      margin-bottom: 16px;
+    }
+    footer p {
+      color: #717182;
+      margin-bottom: 24px;
+      max-width: 600px;
+      margin-left: auto; margin-right: auto;
+    }
+
+    /* About Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      max-width: 600px;
+      width: 90%;      padding: 32px;
+      position: relative;
+      animation: modalIn 0.3s ease-out;
+    }
+    @keyframes modalIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      background: none; border: none;
+      color: #717182; cursor: pointer;
+      font-size: 1.5rem;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--dark); }
+    .modal-content h2 {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      color: var(--turquoise);
+      margin-bottom: 24px;
+    }
+    .modal-content p {
+      color: #1a1a1a;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .product-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+      .hero h2 { font-size: 3rem; }
+      .hero p { font-size: 1rem; }
+      .machine-header h3 { font-size: 1.5rem; }
+      nav { padding: 12px 16px; }
+      .nav-logo { font-size: 1.25rem; }
+    }
+    @media (max-width: 480px) {
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">FANTASY COLA</div>
+    <div class="nav-links">
+      <button onclick="openAbout()">About Us</button>
+      <a href="#tienda">Tienda</a>
+      <button class="cart-btn" onclick="alert('Carrito: ' + cart.length + ' items')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <h2>FANTASY<br>COLA</h2>
+      <p>Colecciona las latas mas iconicas de la historia</p>
+      <a href="#tienda" class="hero-cta">VER CATALOGO</a>
+    </div>
+    <a href="#tienda" class="scroll-arrow" style="text-decoration:none">&darr;</a>
+  </section>
+
+  <!-- VENDING MACHINE -->
+  <section class="vending-section" id="tienda">
+    <div class="vending-section section-title">
+      <h2>MAQUINA EXPENDEDORA</h2>
+    </div>
+    <div class="vending-machine">
+      <!-- Rivets -->
+      <div class="rivets">
+        <div class="rivet" style="top:20px;left:10%"></div>
+        <div class="rivet" style="top:20px;left:35%"></div>
+        <div class="rivet" style="top:20px;left:60%"></div>
+        <div class="rivet" style="top:20px;left:85%"></div>
+        <div class="rivet" style="bottom:20px;left:10%"></div>
+        <div class="rivet" style="bottom:20px;left:35%"></div>
+        <div class="rivet" style="bottom:20px;left:60%"></div>
+        <div class="rivet" style="bottom:20px;left:85%"></div>
+      </div>
+
+      <!-- Machine Header -->
+      <div class="machine-header">
+        <h3>FANTASY COLA</h3>
+      </div>
+
+      <!-- Product Display Grid -->
+      <div class="product-display">
+        <div class="product-grid" id="productGrid">
+          <!-- Products injected by JS -->
+        </div>
+      </div>
+
+      <!-- Dispenser Area -->
+      <div class="dispenser-area">
+        <div class="dispenser-opening" id="dispenserOpening">
+          <span class="hint">Presiona un boton para dispensar</span>
+          <div class="dispensed-product" id="dispensedProduct">
+            <img id="dispImg" src="" alt="">
+            <div class="dispensed-info">
+              <h4 id="dispName"></h4>
+              <p id="dispFlavor"></p>
+              <p id="dispYear"></p>
+              <div id="dispRarity" class="rarity-inline"></div>
+            </div>
+          </div>
+        </div>
+        <div class="dispenser-tray"></div>
+        <div class="added-msg" id="addedMsg">Agregado al carrito!</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <h3>FANTASY COLA</h3>
+    <p>Las mejores latas coleccionables del mundo</p>
+    <p style="font-size:0.85rem">&copy; 2026 Fantasy Cola. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- ABOUT MODAL -->
+  <div class="modal-overlay" id="aboutModal">
+    <div class="modal-content" onclick="event.stopPropagation()">      <button class="modal-close" onclick="closeAbout()">&times;</button>
+      <h2>SOBRE NOSOTROS</h2>
+      <p>Fantasy Cola nacio de la pasion por las latas de gaseosas vintage. Desde 1982, nos dedicamos a buscar y preservar las ediciones mas iconicas y raras del mundo.</p>
+      <p>Cada lata en nuestra coleccion cuenta una historia unica, capturando la esencia de decadas pasadas y el espiritu nostalgico de las maquinas expendedoras retro.</p>
+      <p>Nuestra mision es conectar a coleccionistas de todo el mundo con piezas autenticas que evocan recuerdos y celebran el diseno vintage.</p>
+    </div>
+  </div>
+
+  <script>
+    // Products data - 18 products (6x3 grid)
+    const products = [
+      { id: 1, name: 'Classic Cherry Cola', price: 29.99, flavor: 'Cherry', year: '1985 Edition', image: 'https://images.unsplash.com/photo-1645552153173-92f3599ec979?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'rare' },
+      { id: 2, name: 'Vintage Cola Original', price: 24.99, flavor: 'Original', year: '1992 Edition', image: 'https://images.unsplash.com/photo-1639155734959-ccdb5d0ed453?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'common' },
+      { id: 3, name: 'Neon Dream Cola', price: 34.99, flavor: 'Tropical', year: '1988 Limited', image: 'https://images.unsplash.com/photo-1727707325487-75d3318ece6d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'legendary' },
+      { id: 4, name: 'Mini Cola Classic', price: 19.99, flavor: 'Classic', year: '1990 Edition', image: 'https://images.unsplash.com/photo-1551776986-3d684e5576ad?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'common' },
+      { id: 5, name: 'Retro Red Cola', price: 27.99, flavor: 'Cherry Vanilla', year: '1987 Edition', image: 'https://images.unsplash.com/photo-1669285051688-f3c01cdae15d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'rare' },
+      { id: 6, name: 'Golden Era Cola', price: 39.99, flavor: 'Caramel', year: '1982 Limited', image: 'https://images.unsplash.com/photo-1625740749542-e45a0823e618?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'legendary' },
+      { id: 7, name: 'Strawberry Fizz', price: 22.99, flavor: 'Strawberry', year: '1986 Edition', image: 'https://images.unsplash.com/photo-1581006852262-e4307cf6283a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'common' },
+      { id: 8, name: 'Blue Lagoon Cola', price: 32.99, flavor: 'Blue Lagoon', year: '1984 Limited', image: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'rare' },
+      { id: 9, name: 'Orange Burst', price: 21.99, flavor: 'Orange', year: '1991 Edition', image: 'https://images.unsplash.com/photo-1624517452488-04869289c4ca?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'common' },
+      { id: 10, name: 'Lime Twist Cola', price: 25.99, flavor: 'Lime', year: '1989 Edition', image: 'https://images.unsplash.com/photo-1630346305584-22022bbb71b9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'rare' },
+      { id: 11, name: 'Grape Fusion', price: 28.99, flavor: 'Grape', year: '1983 Limited', image: 'https://images.unsplash.com/photo-1625865636024-f13a2c735a22?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'legendary' },
+      { id: 12, name: 'Peach Paradise', price: 23.99, flavor: 'Peach', year: '1993 Edition', image: 'https://images.unsplash.com/photo-1596803244618-8dba68df780a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'common' },
+      { id: 13, name: 'Watermelon Wave', price: 26.99, flavor: 'Watermelon', year: '1986 Edition', image: 'https://images.unsplash.com/photo-1629203851122-3726ecdf080e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'rare' },
+      { id: 14, name: 'Lemon Zest Cola', price: 20.99, flavor: 'Lemon', year: '1994 Edition', image: 'https://images.unsplash.com/photo-1603833797131-3c0a18fcb6b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'common' },
+      { id: 15, name: 'Berry Blast', price: 35.99, flavor: 'Berry', year: '1981 Limited', image: 'https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'legendary' },
+      { id: 16, name: 'Mint Chill Cola', price: 24.99, flavor: 'Mint', year: '1988 Edition', image: 'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'rare' },
+      { id: 17, name: 'Pineapple Punch', price: 22.99, flavor: 'Pineapple', year: '1990 Edition', image: 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'common' },
+      { id: 18, name: 'Vanilla Dream', price: 37.99, flavor: 'Vanilla', year: '1980 Limited', image: 'https://images.unsplash.com/photo-1581098365948-6a5a912b7a49?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=600', rarity: 'legendary' }
+    ];
+
+    let cart = [];
+    let isDispensing = false;
+
+    function getSlotCode(index) {
+      const row = String.fromCharCode(65 + Math.floor(index / 6));
+      const col = (index % 6) + 1;
+      return row + col;
+    }
+
+    function getRarityClass(rarity) {
+      return 'rarity-' + rarity;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = products.map((p, i) => `
+        <div class="product-slot">
+          <div class="product-window">
+            <div class="rarity-badge ${getRarityClass(p.rarity)}">${p.rarity.toUpperCase()}</div>
+            <div class="product-img-wrap">
+              <img src="${p.image}" alt="${p.name}" loading="lazy">
+            </div>
+            <p class="product-name">${p.name}</p>
+            <p class="product-price">$${p.price}</p>
+          </div>
+          <button class="slot-button" id="btn-${i}" onclick="dispense(${i})" ${isDispensing ? 'disabled' : ''}>
+            ${getSlotCode(i)}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function dispense(index) {
+      if (isDispensing) return;
+      isDispensing = true;
+
+      const product = products[index];
+      const btn = document.getElementById('btn-' + index);
+      btn.classList.add('dispensing');
+
+      // Disable all buttons
+      document.querySelectorAll('.slot-button').forEach(b => b.disabled = true);
+
+      // Hide hint, show dispensed product
+      const opening = document.getElementById('dispenserOpening');
+      const hint = opening.querySelector('.hint');
+      const dispensed = document.getElementById('dispensedProduct');
+      const addedMsg = document.getElementById('addedMsg');
+
+      hint.style.display = 'none';
+      addedMsg.classList.remove('show');
+
+      // After a short delay, show the product dropping
+      setTimeout(() => {
+        document.getElementById('dispImg').src = product.image;
+        document.getElementById('dispImg').alt = product.name;
+        document.getElementById('dispName').textContent = product.name;
+        document.getElementById('dispFlavor').textContent = product.flavor;
+        document.getElementById('dispYear').textContent = product.year;
+        const rarityEl = document.getElementById('dispRarity');
+        rarityEl.textContent = product.rarity.toUpperCase();
+        rarityEl.className = 'rarity-inline ' + getRarityClass(product.rarity);
+        dispensed.classList.add('show');
+        dispensed.style.animation = 'none';
+        dispensed.offsetHeight; // trigger reflow
+        dispensed.style.animation = 'dropIn 0.8s ease-out';
+      }, 300);
+
+      // After animation, add to cart
+      setTimeout(() => {
+        cart.push(product.id);
+        updateCartBadge();
+        addedMsg.classList.add('show');
+        btn.classList.remove('dispensing');
+        isDispensing = false;
+        document.querySelectorAll('.slot-button').forEach(b => b.disabled = false);
+      }, 1500);
+    }
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cartBadge');
+      badge.textContent = cart.length;
+      badge.classList.toggle('show', cart.length > 0);
+    }
+
+    function openAbout() {
+      document.getElementById('aboutModal').classList.add('show');
+    }
+    function closeAbout() {
+      document.getElementById('aboutModal').classList.remove('show');
+    }
+    document.getElementById('aboutModal').addEventListener('click', closeAbout);
+
+    // Init
+    renderProducts();
+  </script>
+</body>
+</html>
+
